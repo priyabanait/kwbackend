@@ -5,7 +5,11 @@ export const createEmployee = async (req, res) => {
   try {
     const { name, jobTitle, email, phone, team } = req.body;
 
-    const profileImage = req.files?.profileImage?.[0]?.path || null;
+    // Log the uploaded files for debugging
+    console.log('Uploaded files:', req.files);
+
+    // Use Cloudinary URL if available, fallback to path
+    const profileImage = req.files?.profileImage?.[0]?.path || req.files?.profileImage?.[0]?.url || null;
 
     const employee = new Employee({
       name,
@@ -51,7 +55,8 @@ export const updateEmployee = async (req, res) => {
 
     const updatedData = { ...req.body };
     if (req.files?.profileImage) {
-      updatedData.profileImage = req.files.profileImage[0].path;
+      // Use Cloudinary URL if available, fallback to path
+      updatedData.profileImage = req.files.profileImage[0].path || req.files.profileImage[0].url;
     }
 
     const employee = await Employee.findByIdAndUpdate(id, updatedData, { new: true });
